@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Bath, Dumbbell, Swimming, Bike, Utensils, Wine, Coffee, Clock, Car, Plane, MapPin, Waves, Users, Music, BookOpen } from "lucide-react";
+import { Bath, Dumbbell, Anchor, Bike, Utensils, Wine, Coffee, Clock, Car, Plane, MapPin, Waves, Users, Music, BookOpen } from "lucide-react";
 
 export default function Amenities() {
   const { t } = useLanguage();
@@ -16,7 +16,7 @@ export default function Amenities() {
   // Helper function to get the appropriate icon for each amenity
   const getIcon = (categoryName: string, index: number) => {
     const icons = {
-      wellness: [<Bath key={0} />, <Dumbbell key={1} />, <Swimming key={2} />, <Bike key={3} />],
+      wellness: [<Bath key={0} />, <Dumbbell key={1} />, <Anchor key={2} />, <Bike key={3} />],
       dining: [<Utensils key={0} />, <Coffee key={1} />, <Wine key={2} />, <Clock key={3} />],
       services: [<Clock key={0} />, <Plane key={1} />, <Car key={2} />, <MapPin key={3} />],
       entertainment: [<Waves key={0} />, <Users key={1} />, <Music key={2} />, <BookOpen key={3} />]

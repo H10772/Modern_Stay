@@ -16,7 +16,7 @@ interface LanguageContextType {
 const translations: Record<string, Translations> = {
   en,
   it,
-  ar: ar as Translations // Type assertion to ensure ar meets the Translations type
+  ar: ar as unknown as Translations // Use unknown first to avoid type errors
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
