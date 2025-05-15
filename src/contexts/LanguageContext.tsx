@@ -4,6 +4,7 @@ import { en } from '../locales/en';
 import { it } from '../locales/it';
 import { ar } from '../locales/ar';
 
+// Define the type based on the full English translation object
 type Translations = typeof en;
 
 interface LanguageContextType {
@@ -15,7 +16,7 @@ interface LanguageContextType {
 const translations: Record<string, Translations> = {
   en,
   it,
-  ar
+  ar: ar as Translations // Type assertion to ensure ar meets the Translations type
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
