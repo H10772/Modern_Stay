@@ -88,6 +88,20 @@ export default function Gallery() {
   const [filteredImages, setFilteredImages] = useState(galleryImages);
   const [activeFilter, setActiveFilter] = useState("all");
   
+  // Create fallback translations object to prevent errors
+  const translations = {
+    gallery: {
+      title: t.gallery?.title || "Photo Gallery",
+      subtitle: t.gallery?.subtitle || "Discover the beauty of Marcerino",
+      filters: {
+        all: t.gallery?.filters?.all || "All",
+        exterior: t.gallery?.filters?.exterior || "Exterior",
+        rooms: t.gallery?.filters?.rooms || "Rooms",
+        amenities: t.gallery?.filters?.amenities || "Amenities"
+      }
+    }
+  };
+  
   useEffect(() => {
     // Scroll to top when component mounts
     window.scrollTo(0, 0);
@@ -148,10 +162,10 @@ export default function Gallery() {
           <div className="container relative z-10">
             <div className="max-w-3xl mx-auto text-center animate-fade-in">
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-                {t.gallery.title}
+                {translations.gallery.title}
               </h1>
               <p className="text-muted-foreground text-lg mb-6">
-                {t.gallery.subtitle}
+                {translations.gallery.subtitle}
               </p>
             </div>
           </div>
@@ -179,12 +193,12 @@ export default function Gallery() {
                   )}
                 >
                   {category === "all" 
-                    ? t.gallery.filters.all 
+                    ? translations.gallery.filters.all 
                     : category === "exterior" 
-                      ? t.gallery.filters.exterior 
+                      ? translations.gallery.filters.exterior 
                       : category === "rooms" 
-                        ? t.gallery.filters.rooms 
-                        : t.gallery.filters.amenities}
+                        ? translations.gallery.filters.rooms 
+                        : translations.gallery.filters.amenities}
                 </button>
               ))}
             </div>

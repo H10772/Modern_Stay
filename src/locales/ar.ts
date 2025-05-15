@@ -1,3 +1,4 @@
+
 export const ar = {
   nav: {
     home: 'الرئيسية',
@@ -70,7 +71,13 @@ export const ar = {
   },
   gallery: {
     title: 'معرض الصور',
-    subtitle: 'اكتشف جمال مارسيرينو'
+    subtitle: 'اكتشف جمال مارسيرينو',
+    filters: {
+      all: 'الكل',
+      exterior: 'الخارج',
+      rooms: 'الغرف',
+      amenities: 'المرافق'
+    }
   },
   footer: {
     links: 'روابط سريعة',
