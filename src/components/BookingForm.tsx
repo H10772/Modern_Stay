@@ -39,19 +39,33 @@ export default function BookingForm() {
     }, 3000);
   };
 
+  // Make sure t.bookingForm exists, if not, use fallback values
+  const bookingText = t.bookingForm || {
+    title: "Book Your Stay",
+    checkIn: "Check-in Date",
+    checkOut: "Check-out Date",
+    adults: "Adults",
+    adult: "Adult",
+    children: "Children",
+    child: "Child",
+    selectDate: "Select date",
+    checkAvailability: "Check Availability",
+    bookingConfirmed: "Booking Confirmed"
+  };
+
   return (
     <form 
       onSubmit={handleSubmit} 
       className="glass-card p-6 space-y-6 animate-fade-in [animation-delay:200ms]"
     >
-      <h3 className="text-2xl font-bold text-center mb-6">{t.bookingForm.title}</h3>
+      <h3 className="text-2xl font-bold text-center mb-6">{bookingText.title}</h3>
       
       <div className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Check-in Date */}
           <div className="space-y-2">
             <label htmlFor="check-in" className="block text-sm font-medium">
-              {t.bookingForm.checkIn}
+              {bookingText.checkIn}
             </label>
             <Popover>
               <PopoverTrigger asChild>
@@ -64,7 +78,7 @@ export default function BookingForm() {
                   )}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {startDate ? format(startDate, "PPP") : <span>{t.bookingForm.selectDate}</span>}
+                  {startDate ? format(startDate, "PPP") : <span>{bookingText.selectDate}</span>}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
@@ -83,7 +97,7 @@ export default function BookingForm() {
           {/* Check-out Date */}
           <div className="space-y-2">
             <label htmlFor="check-out" className="block text-sm font-medium">
-              {t.bookingForm.checkOut}
+              {bookingText.checkOut}
             </label>
             <Popover>
               <PopoverTrigger asChild>
@@ -96,7 +110,7 @@ export default function BookingForm() {
                   )}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {endDate ? format(endDate, "PPP") : <span>{t.bookingForm.selectDate}</span>}
+                  {endDate ? format(endDate, "PPP") : <span>{bookingText.selectDate}</span>}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
@@ -117,7 +131,7 @@ export default function BookingForm() {
           {/* Adults */}
           <div className="space-y-2">
             <label htmlFor="adults" className="block text-sm font-medium">
-              {t.bookingForm.adults}
+              {bookingText.adults}
             </label>
             <Select value={adults} onValueChange={setAdults}>
               <SelectTrigger id="adults" className="w-full">
@@ -126,7 +140,7 @@ export default function BookingForm() {
               <SelectContent>
                 {[1, 2, 3, 4, 5, 6].map((num) => (
                   <SelectItem key={num} value={num.toString()}>
-                    {num} {num === 1 ? t.bookingForm.adult : t.bookingForm.adults}
+                    {num} {num === 1 ? bookingText.adult : bookingText.adults}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -136,7 +150,7 @@ export default function BookingForm() {
           {/* Children */}
           <div className="space-y-2">
             <label htmlFor="children" className="block text-sm font-medium">
-              {t.bookingForm.children}
+              {bookingText.children}
             </label>
             <Select value={children} onValueChange={setChildren}>
               <SelectTrigger id="children" className="w-full">
@@ -145,7 +159,7 @@ export default function BookingForm() {
               <SelectContent>
                 {[0, 1, 2, 3, 4].map((num) => (
                   <SelectItem key={num} value={num.toString()}>
-                    {num} {num === 1 ? t.bookingForm.child : t.bookingForm.children}
+                    {num} {num === 1 ? bookingText.child : bookingText.children}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -158,12 +172,12 @@ export default function BookingForm() {
         {submitted ? (
           <>
             <Check className="mr-2 h-4 w-4" />
-            {t.bookingForm.bookingConfirmed}
+            {bookingText.bookingConfirmed}
           </>
         ) : (
           <>
             <Users className="mr-2 h-4 w-4" />
-            {t.bookingForm.checkAvailability}
+            {bookingText.checkAvailability}
           </>
         )}
       </Button>
