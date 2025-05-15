@@ -1,7 +1,6 @@
 
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
 import { en } from '../locales/en';
-import { it } from '../locales/it';
 import { ar } from '../locales/ar';
 
 // Define the type based on the full English translation object
@@ -15,7 +14,6 @@ interface LanguageContextType {
 
 const translations: Record<string, Translations> = {
   en,
-  it,
   ar: ar as unknown as Translations // Use unknown first to avoid type errors
 };
 
