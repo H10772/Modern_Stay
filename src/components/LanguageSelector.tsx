@@ -18,6 +18,7 @@ type Language = {
 
 const languages: Language[] = [
   { code: "en", name: "English", flag: "🇬🇧" },
+  { code: "ar", name: "العربية", flag: "🇪🇬" },
   { code: "it", name: "Italiano", flag: "🇮🇹" },
 ];
 
