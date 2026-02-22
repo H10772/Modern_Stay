@@ -8,7 +8,7 @@ import ApartmentCard, { ApartmentProps } from "@/components/ApartmentCard";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ArrowRight, Wifi, Utensils, Waves, LifeBuoy, MapPin, Coffee } from "lucide-react";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/locales/translations";
 
 // Sample apartments data
 const featuredApartments: ApartmentProps[] = [
@@ -48,7 +48,7 @@ const featuredApartments: ApartmentProps[] = [
 ];
 
 export default function Index() {
-  const { t } = useLanguage();
+  const t = translations;
   
   useEffect(() => {
     // Scroll to top when component mounts

@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/locales/translations";
 import { ApartmentProps } from "@/components/ApartmentCard";
 
 interface ApartmentFiltersProps {
@@ -35,7 +35,7 @@ export default function ApartmentFilters({
   setPriceRange,
   locations
 }: ApartmentFiltersProps) {
-  const { t } = useLanguage();
+  const t = translations;
   
   const resetFilters = () => {
     setCapacityFilter("all");

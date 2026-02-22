@@ -1,7 +1,7 @@
 
 import ApartmentCard, { ApartmentProps } from "@/components/ApartmentCard";
 import { Button } from "@/components/ui/button";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/locales/translations";
 
 interface ApartmentGridProps {
   filteredApartments: ApartmentProps[];
@@ -12,7 +12,7 @@ export default function ApartmentGrid({
   filteredApartments,
   resetFilters
 }: ApartmentGridProps) {
-  const { t } = useLanguage();
+  const t = translations;
 
   return (
     <section className="section">

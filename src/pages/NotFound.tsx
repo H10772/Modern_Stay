@@ -3,10 +3,10 @@ import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Home } from "lucide-react";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/locales/translations";
 
 const NotFound = () => {
-  const { t } = useLanguage();
+  const t = translations;
   const location = useLocation();
 
   useEffect(() => {

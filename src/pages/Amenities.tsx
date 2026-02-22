@@ -1,12 +1,12 @@
-
 import { useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/locales/translations";
 import { Bath, Dumbbell, Anchor, Bike, Utensils, Wine, Coffee, Clock, Car, Plane, MapPin, Waves, Users, Music, BookOpen } from "lucide-react";
+import { galleryImages } from "@/components/gallery/GalleryData";
 
 export default function Amenities() {
-  const { t } = useLanguage();
+  const t = translations;
   
   useEffect(() => {
     // Scroll to top when component mounts
@@ -24,6 +24,9 @@ export default function Amenities() {
     
     return icons[categoryName as keyof typeof icons]?.[index] || <Coffee />;
   };
+
+  // Get amenity images
+  const amenityImages = galleryImages.filter(img => img.category === "amenities");
   
   return (
     <div className="min-h-screen flex flex-col">
@@ -32,7 +35,7 @@ export default function Amenities() {
       <main className="flex-1">
         {/* Hero Section */}
         <section className="relative py-20 bg-gradient-to-r from-sea-light to-white dark:from-sea-dark dark:to-background">
-          <div className="container relative z-10 pt-20">
+          <div className="container relative z-10">
             <div className="text-center max-w-3xl mx-auto">
               <span className="text-sm text-primary font-medium uppercase tracking-wider">
                 MareSereno
@@ -112,18 +115,20 @@ export default function Amenities() {
                 {t.gallery.subtitle}
               </p>
             </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {Array.from({ length: 8 }).map((_, index) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {amenityImages.map((image, index) => (
                 <div 
-                  key={index} 
-                  className="aspect-square rounded-lg overflow-hidden shadow-md transition-transform hover:scale-105"
+                  key={image.id} 
+                  className="group relative aspect-[4/3] rounded-lg overflow-hidden shadow-lg transition-transform hover:scale-[1.02]"
                 >
                   <img 
-                    src={`https://images.unsplash.com/photo-${1550000000000 + index * 100000}?w=400&h=400&fit=crop`}
-                    alt={`Amenity ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    src={image.src}
+                    alt={image.alt}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                    <p className="text-white text-lg font-medium">{image.alt}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -134,4 +139,4 @@ export default function Amenities() {
       <Footer />
     </div>
   );
-}
+} 

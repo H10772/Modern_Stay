@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/locales/translations";
 
 interface Testimonial {
   id: number;
@@ -40,7 +40,7 @@ const testimonials: Testimonial[] = [
 ];
 
 export default function TestimonialsSection() {
-  const { t } = useLanguage();
+  const t = translations;
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   

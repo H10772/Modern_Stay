@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/locales/translations";
 import GalleryLayout from "@/components/gallery/GalleryLayout";
 import GalleryHeader from "@/components/gallery/GalleryHeader";
 import GalleryFilters from "@/components/gallery/GalleryFilters";
@@ -10,7 +10,7 @@ import { galleryImages } from "@/components/gallery/GalleryData";
 import { GalleryImage, GalleryTranslations } from "@/components/gallery/types";
 
 export default function Gallery() {
-  const { t } = useLanguage();
+  const t = translations;
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
   const [filteredImages, setFilteredImages] = useState<GalleryImage[]>(galleryImages);
   const [activeFilter, setActiveFilter] = useState("all");

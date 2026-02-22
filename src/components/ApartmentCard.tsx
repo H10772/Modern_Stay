@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Users, Maximize, MapPin, Bath, Coffee, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/locales/translations";
 
 export interface ApartmentProps {
   id: string;
@@ -19,7 +19,7 @@ export interface ApartmentProps {
 }
 
 export default function ApartmentCard({ apartment }: { apartment: ApartmentProps }) {
-  const { t, language } = useLanguage();
+  const t = translations; const language = "en";
   const [isHovered, setIsHovered] = useState(false);
   
   // Use translated name and description if available
@@ -96,7 +96,7 @@ export default function ApartmentCard({ apartment }: { apartment: ApartmentProps
             <span className="text-muted-foreground text-sm"> / {t.booking.summary.night}</span>
           </div>
           <Button asChild className="btn-primary">
-            <Link to={`/apartments/${apartment.id}`}>{t.apartments.filters.viewDetails}</Link>
+            <Link to="/booking">{t.apartments.filters.viewDetails}</Link>
           </Button>
         </div>
       </div>

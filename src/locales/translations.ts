@@ -1,4 +1,5 @@
-export const en = {
+// Simple English translations
+export const translations = {
   nav: {
     home: "Home",
     apartments: "Apartments",
@@ -50,14 +51,14 @@ export const en = {
     welcome: {
       subtitle: "Welcome to MareSereno",
       title: "Luxury Seaside Accommodations",
-      description1: "Nestled on the pristine Mediterranean coastline, MareSereno offers an exquisite collection of luxury apartments and hotel rooms. Our beachfront accommodations combine elegant design with modern comfort, creating the perfect setting for an unforgettable seaside getaway.",
-      description2: "Whether you're seeking a romantic escape, a family vacation, or a peaceful retreat, our diverse range of accommodations caters to every preference and need. Each space is thoughtfully designed to provide panoramic sea views and direct beach access.",
+      description1: "Nestled on the pristine Mediterranean coastline, MareSereno offers an exquisite collection of luxury apartments and hotel rooms.",
+      description2: "Whether you're seeking a romantic escape, a family vacation, or a peaceful retreat, our diverse range of accommodations caters to every preference and need.",
       learnMore: "Learn More"
     },
     booking: {
       subtitle: "Book Your Stay",
       title: "Reserve Your Perfect Getaway",
-      description: "Take the first step towards your dream vacation by checking availability and securing your preferred dates. Our simple booking process ensures a seamless experience from reservation to arrival.",
+      description: "Take the first step towards your dream vacation by checking availability and securing your preferred dates.",
       benefits: ["Instant confirmation", "Best rate guarantee", "Flexible cancellation options", "Secure payment"]
     },
     featuredApartments: {
@@ -206,7 +207,7 @@ export const en = {
       name: "Name",
       email: "Email",
       phone: "Phone",
-      address: "Address", 
+      address: "Address",
       city: "City",
       country: "Country",
       specialRequests: "Special Requests",
@@ -249,27 +250,27 @@ export const en = {
     questions: {
       checkInOut: {
         question: "What are your check-in and check-out times?",
-        answer: "Check-in is from 3:00 PM onwards, and check-out is until 11:00 AM. Early check-in or late check-out may be arranged based on availability."
+        answer: "Check-in is from 3:00 PM onwards, and check-out is until 11:00 AM."
       },
       parking: {
         question: "Is parking available at the property?",
-        answer: "Yes, we offer complimentary parking for all guests. Valet parking service is also available for an additional fee."
+        answer: "Yes, we offer complimentary parking for all guests."
       },
       pets: {
         question: "Are pets allowed in the apartments?",
-        answer: "We welcome pets in designated pet-friendly apartments. Please inform us in advance if you plan to bring a pet, as additional charges may apply."
+        answer: "We welcome pets in designated pet-friendly apartments."
       },
       breakfast: {
         question: "Is breakfast included in the room rate?",
-        answer: "Breakfast is included in select room packages. You can check the inclusion during the booking process or add it to your reservation at any time."
+        answer: "Breakfast is included in select room packages."
       },
       transfers: {
         question: "Do you offer airport transfers?",
-        answer: "Yes, we offer airport transfers for an additional fee. Please contact our concierge at least 48 hours before your arrival to arrange transportation."
+        answer: "Yes, we offer airport transfers for an additional fee."
       },
       amenities: {
         question: "What amenities are available at the property?",
-        answer: "Our property features swimming pools, a spa, restaurants, a beach bar, fitness center, and direct beach access. All apartments include Wi-Fi, air conditioning, and modern appliances."
+        answer: "Our property features swimming pools, a spa, restaurants, a beach bar, fitness center, and direct beach access."
       }
     }
   },
@@ -302,7 +303,7 @@ export const en = {
   amenitiesPage: {
     title: "Our Amenities",
     subtitle: "Discover the luxury amenities and services that make your stay unforgettable.",
-    description: "At MareSereno, we are dedicated to providing a comprehensive and luxurious stay experience. From our beachfront services to wellness facilities, every detail has been curated to ensure maximum comfort and pleasure.",
+    description: "At MareSereno, we are dedicated to providing a comprehensive and luxurious stay experience.",
     categories: {
       wellness: {
         title: "Wellness & Relaxation",
@@ -395,3 +396,5 @@ export const en = {
     }
   }
 };
+
+export type Translations = typeof translations;

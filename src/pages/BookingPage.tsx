@@ -83,9 +83,11 @@ export default function BookingPage() {
     cardNumber: "",
     cardExpiry: "",
     cardCvc: "",
-    specialRequests: ""
+    specialRequests: "",
+    identityDocument: null as File | null
   });
   const [isBookingConfirmed, setIsBookingConfirmed] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   
   useEffect(() => {
     // Scroll to top when component mounts
@@ -98,13 +100,330 @@ export default function BookingPage() {
   
   // Handle form input changes
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
+    let { name, value } = e.target;
+    
+    // Auto-format card number (add spaces every 4 digits)
+    if (name === "cardNumber") {
+      value = value.replace(/\s/g, "").replace(/(\d{4})/g, "$1 ").trim();
+      if (value.length > 19) value = value.substring(0, 19); // Max 16 digits + 3 spaces
+    }
+    
+    // Auto-format expiry date (add / after 2 digits)
+    if (name === "cardExpiry") {
+      value = value.replace(/\D/g, ""); // Remove non-digits
+      if (value.length >= 2) {
+        value = value.substring(0, 2) + "/" + value.substring(2, 4);
+      }
+      if (value.length > 5) value = value.substring(0, 5);
+    }
+    
+    // Limit CVC to 4 digits
+    if (name === "cardCvc") {
+      value = value.replace(/\D/g, ""); // Remove non-digits
+      if (value.length > 4) value = value.substring(0, 4);
+    }
+    
+    // Auto-format phone number
+    if (name === "phone") {
+      // Remove all non-digits
+      let digits = value.replace(/\D/g, "");
+      
+      // If starts with 20, add +
+      if (digits.startsWith("20") && digits.length > 2) {
+        value = "+" + digits;
+      } else if (digits.startsWith("0") && digits.length > 1) {
+        // Egyptian local format
+        value = digits;
+      } else {
+        value = digits;
+      }
+      
+      if (value.length > 14) value = value.substring(0, 14); // Max +20 + 10 digits
+    }
+    
     setFormData(prev => ({ ...prev, [name]: value }));
+    
+    // Clear validation error when user makes a change
+    if (validationErrors[name]) {
+      setValidationErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
+    }
   };
   
   // Handle select changes
   const handleSelectChange = (name: string, value: string) => {
     setFormData(prev => ({ ...prev, [name]: value }));
+    // Clear validation error when user makes a change
+    if (validationErrors[name]) {
+      setValidationErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
+    }
+  };
+  
+  // Handle file upload
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
+      const maxSize = 5 * 1024 * 1024; // 5MB
+      
+      if (!allowedTypes.includes(file.type)) {
+        setValidationErrors(prev => ({
+          ...prev,
+          identityDocument: "Please upload a valid image file (JPEG, PNG, or PDF)"
+        }));
+        e.target.value = ""; // Clear the input
+        return;
+      }
+      
+      if (file.size > maxSize) {
+        setValidationErrors(prev => ({
+          ...prev,
+          identityDocument: "File size must be less than 5MB"
+        }));
+        e.target.value = ""; // Clear the input
+        return;
+      }
+      
+      // Check if file is actually an image by trying to load it
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            // Image loaded successfully
+            setFormData(prev => ({ ...prev, identityDocument: file }));
+            setValidationErrors(prev => {
+              const newErrors = { ...prev };
+              delete newErrors.identityDocument;
+              return newErrors;
+            });
+          };
+          img.onerror = () => {
+            setValidationErrors(prev => ({
+              ...prev,
+              identityDocument: "Invalid image file. Please upload a valid image."
+            }));
+            e.target.value = ""; // Clear the input
+          };
+          img.src = event.target?.result as string;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        // For PDF files, just accept them
+        setFormData(prev => ({ ...prev, identityDocument: file }));
+        setValidationErrors(prev => {
+          const newErrors = { ...prev };
+          delete newErrors.identityDocument;
+          return newErrors;
+        });
+      }
+    }
+  };
+  
+  // Validate guest information
+  const validateGuestInfo = () => {
+    const errors: Record<string, string> = {};
+    
+    // First Name validation
+    if (!formData.firstName.trim()) {
+      errors.firstName = "First name is required";
+    } else if (formData.firstName.trim().length < 2) {
+      errors.firstName = "First name must be at least 2 characters";
+    } else if (!/^[a-zA-Z\s\u0600-\u06FF]+$/.test(formData.firstName)) {
+      errors.firstName = "First name can only contain letters";
+    }
+    
+    // Last Name validation
+    if (!formData.lastName.trim()) {
+      errors.lastName = "Last name is required";
+    } else if (formData.lastName.trim().length < 2) {
+      errors.lastName = "Last name must be at least 2 characters";
+    } else if (!/^[a-zA-Z\s\u0600-\u06FF]+$/.test(formData.lastName)) {
+      errors.lastName = "Last name can only contain letters";
+    }
+    
+    // Email validation
+    if (!formData.email.trim()) {
+      errors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.email = "Please enter a valid email address";
+    }
+    
+    // Phone validation (Egyptian format)
+    if (!formData.phone.trim()) {
+      errors.phone = "Phone number is required";
+    } else {
+      const phoneDigits = formData.phone.replace(/[\s\-\(\)]/g, "");
+      // Egyptian phone: +20 followed by 10 digits OR just 11 digits starting with 0
+      if (!/^(\+20|0020|0)?1[0-9]{9}$/.test(phoneDigits)) {
+        errors.phone = "Please enter a valid Egyptian phone number (e.g., +201234567890 or 01234567890)";
+      }
+    }
+    
+    // Address validation
+    if (!formData.address.trim()) {
+      errors.address = "Address is required";
+    } else if (formData.address.trim().length < 10) {
+      errors.address = "Please enter a complete address (at least 10 characters)";
+    }
+    
+    // City validation
+    if (!formData.city.trim()) {
+      errors.city = "City is required";
+    } else if (formData.city.trim().length < 2) {
+      errors.city = "City name must be at least 2 characters";
+    } else if (!/^[a-zA-Z\s\u0600-\u06FF]+$/.test(formData.city)) {
+      errors.city = "City name can only contain letters";
+    }
+    
+    // Country validation
+    if (!formData.country.trim()) {
+      errors.country = "Country is required";
+    } else if (formData.country.trim().length < 2) {
+      errors.country = "Country name must be at least 2 characters";
+    } else if (!/^[a-zA-Z\s\u0600-\u06FF]+$/.test(formData.country)) {
+      errors.country = "Country name can only contain letters";
+    }
+    
+    return errors;
+  };
+  
+  // Validate payment information
+  const validatePaymentInfo = () => {
+    const errors: Record<string, string> = {};
+    
+    if (formData.paymentMethod === "credit-card") {
+      // Card Name validation
+      if (!formData.cardName.trim()) {
+        errors.cardName = "Name on card is required";
+      } else if (formData.cardName.trim().length < 3) {
+        errors.cardName = "Name must be at least 3 characters";
+      } else if (!/^[a-zA-Z\s]+$/.test(formData.cardName)) {
+        errors.cardName = "Name can only contain letters";
+      }
+      
+      // Card Number validation
+      if (!formData.cardNumber.trim()) {
+        errors.cardNumber = "Card number is required";
+      } else {
+        const cardDigits = formData.cardNumber.replace(/\s/g, "");
+        if (!/^\d{16}$/.test(cardDigits)) {
+          errors.cardNumber = "Card number must be exactly 16 digits";
+        } else {
+          // Luhn algorithm check for valid card number
+          let sum = 0;
+          let isEven = false;
+          for (let i = cardDigits.length - 1; i >= 0; i--) {
+            let digit = parseInt(cardDigits[i]);
+            if (isEven) {
+              digit *= 2;
+              if (digit > 9) digit -= 9;
+            }
+            sum += digit;
+            isEven = !isEven;
+          }
+          if (sum % 10 !== 0) {
+            errors.cardNumber = "Invalid card number";
+          }
+        }
+      }
+      
+      // Expiry Date validation
+      if (!formData.cardExpiry.trim()) {
+        errors.cardExpiry = "Expiry date is required";
+      } else if (!/^\d{2}\/\d{2}$/.test(formData.cardExpiry)) {
+        errors.cardExpiry = "Expiry date must be in MM/YY format";
+      } else {
+        const [month, year] = formData.cardExpiry.split("/");
+        const monthNum = parseInt(month);
+        const yearNum = parseInt("20" + year);
+        const currentDate = new Date();
+        const currentYear = currentDate.getFullYear();
+        const currentMonth = currentDate.getMonth() + 1;
+        
+        if (monthNum < 1 || monthNum > 12) {
+          errors.cardExpiry = "Invalid month (must be 01-12)";
+        } else if (yearNum < currentYear || (yearNum === currentYear && monthNum < currentMonth)) {
+          errors.cardExpiry = "Card has expired";
+        } else if (yearNum > currentYear + 20) {
+          errors.cardExpiry = "Invalid expiry year";
+        }
+      }
+      
+      // CVC validation
+      if (!formData.cardCvc.trim()) {
+        errors.cardCvc = "CVC is required";
+      } else if (!/^\d{3,4}$/.test(formData.cardCvc)) {
+        errors.cardCvc = "CVC must be 3 or 4 digits";
+      }
+    } else if (formData.paymentMethod === "pay-at-property") {
+      if (!formData.identityDocument) {
+        errors.identityDocument = "Please upload your passport or ID card";
+      }
+    }
+    
+    return errors;
+  };
+  
+  // Handle proceeding to confirmation step
+  const handleProceedToConfirmation = () => {
+    // Validate dates first
+    const dateErrors: Record<string, string> = {};
+    
+    if (!startDate) {
+      dateErrors.dates = "Please select a check-in date";
+    }
+    if (!endDate) {
+      dateErrors.dates = "Please select a check-out date";
+    }
+    if (startDate && endDate) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (startDate < today) {
+        dateErrors.dates = "Check-in date cannot be in the past";
+      } else if (endDate <= startDate) {
+        dateErrors.dates = "Check-out date must be after check-in date";
+      } else if (differenceInDays(endDate, startDate) > 365) {
+        dateErrors.dates = "Booking period cannot exceed 365 days";
+      } else if (differenceInDays(endDate, startDate) < 1) {
+        dateErrors.dates = "Minimum stay is 1 night";
+      }
+    }
+    
+    const guestErrors = validateGuestInfo();
+    const paymentErrors = validatePaymentInfo();
+    const allErrors = { ...dateErrors, ...guestErrors, ...paymentErrors };
+    
+    if (Object.keys(allErrors).length > 0) {
+      setValidationErrors(allErrors);
+      
+      // Show alert for date errors
+      if (dateErrors.dates) {
+        alert(dateErrors.dates);
+      }
+      
+      // Scroll to first error
+      const firstErrorField = Object.keys(allErrors).find(key => key !== 'dates');
+      if (firstErrorField) {
+        const element = document.getElementById(firstErrorField);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+      return;
+    }
+    
+    setValidationErrors({});
+    setCurrentStep(3);
   };
   
   // Submit booking
@@ -154,7 +473,7 @@ export default function BookingPage() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       
-      <main className="flex-1 pt-20">
+      <main className="flex-1">
         {/* Header Section */}
         <section className="relative py-16 bg-gradient-to-r from-sea-light to-white dark:from-sea-dark dark:to-background overflow-hidden">
           <div className="container relative z-10">
@@ -416,72 +735,96 @@ export default function BookingPage() {
                       <div className="glass-card p-6 space-y-6">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="firstName">First Name</Label>
+                            <Label htmlFor="firstName">First Name <span className="text-red-500">*</span></Label>
                             <Input 
                               id="firstName" 
                               name="firstName" 
                               value={formData.firstName} 
                               onChange={handleInputChange} 
-                              required 
+                              required
+                              className={validationErrors.firstName ? "border-red-500" : ""}
                             />
+                            {validationErrors.firstName && (
+                              <p className="text-sm text-red-500">{validationErrors.firstName}</p>
+                            )}
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="lastName">Last Name</Label>
+                            <Label htmlFor="lastName">Last Name <span className="text-red-500">*</span></Label>
                             <Input 
                               id="lastName" 
                               name="lastName" 
                               value={formData.lastName} 
                               onChange={handleInputChange} 
-                              required 
+                              required
+                              className={validationErrors.lastName ? "border-red-500" : ""}
                             />
+                            {validationErrors.lastName && (
+                              <p className="text-sm text-red-500">{validationErrors.lastName}</p>
+                            )}
                           </div>
                         </div>
                         
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">Email <span className="text-red-500">*</span></Label>
                             <Input 
                               id="email" 
                               name="email" 
                               type="email" 
                               value={formData.email} 
                               onChange={handleInputChange} 
-                              required 
+                              required
+                              className={validationErrors.email ? "border-red-500" : ""}
                             />
+                            {validationErrors.email && (
+                              <p className="text-sm text-red-500">{validationErrors.email}</p>
+                            )}
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="phone">Phone</Label>
+                            <Label htmlFor="phone">Phone <span className="text-red-500">*</span></Label>
                             <Input 
                               id="phone" 
                               name="phone" 
                               value={formData.phone} 
                               onChange={handleInputChange} 
-                              required 
+                              required
+                              className={validationErrors.phone ? "border-red-500" : ""}
                             />
+                            {validationErrors.phone && (
+                              <p className="text-sm text-red-500">{validationErrors.phone}</p>
+                            )}
                           </div>
                         </div>
                         
                         <div className="space-y-2">
-                          <Label htmlFor="address">Address</Label>
+                          <Label htmlFor="address">Address <span className="text-red-500">*</span></Label>
                           <Input 
                             id="address" 
                             name="address" 
                             value={formData.address} 
                             onChange={handleInputChange} 
-                            required 
+                            required
+                            className={validationErrors.address ? "border-red-500" : ""}
                           />
+                          {validationErrors.address && (
+                            <p className="text-sm text-red-500">{validationErrors.address}</p>
+                          )}
                         </div>
                         
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="city">City</Label>
+                            <Label htmlFor="city">City <span className="text-red-500">*</span></Label>
                             <Input 
                               id="city" 
                               name="city" 
                               value={formData.city} 
                               onChange={handleInputChange} 
-                              required 
+                              required
+                              className={validationErrors.city ? "border-red-500" : ""}
                             />
+                            {validationErrors.city && (
+                              <p className="text-sm text-red-500">{validationErrors.city}</p>
+                            )}
                           </div>
                           <div className="space-y-2">
                             <Label htmlFor="zipCode">Zip Code</Label>
@@ -489,19 +832,22 @@ export default function BookingPage() {
                               id="zipCode" 
                               name="zipCode" 
                               value={formData.zipCode} 
-                              onChange={handleInputChange} 
-                              required 
+                              onChange={handleInputChange}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="country">Country</Label>
+                            <Label htmlFor="country">Country <span className="text-red-500">*</span></Label>
                             <Input 
                               id="country" 
                               name="country" 
                               value={formData.country} 
                               onChange={handleInputChange} 
-                              required 
+                              required
+                              className={validationErrors.country ? "border-red-500" : ""}
                             />
+                            {validationErrors.country && (
+                              <p className="text-sm text-red-500">{validationErrors.country}</p>
+                            )}
                           </div>
                         </div>
                         
@@ -527,52 +873,92 @@ export default function BookingPage() {
                           </TabsList>
                           <TabsContent value="credit-card" className="space-y-4 mt-4">
                             <div className="space-y-2">
-                              <Label htmlFor="cardName">Name on Card</Label>
+                              <Label htmlFor="cardName">Name on Card <span className="text-red-500">*</span></Label>
                               <Input 
                                 id="cardName" 
                                 name="cardName" 
                                 value={formData.cardName} 
-                                onChange={handleInputChange} 
+                                onChange={handleInputChange}
+                                className={validationErrors.cardName ? "border-red-500" : ""}
                               />
+                              {validationErrors.cardName && (
+                                <p className="text-sm text-red-500">{validationErrors.cardName}</p>
+                              )}
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="cardNumber">Card Number</Label>
+                              <Label htmlFor="cardNumber">Card Number <span className="text-red-500">*</span></Label>
                               <Input 
                                 id="cardNumber" 
                                 name="cardNumber" 
                                 value={formData.cardNumber} 
                                 onChange={handleInputChange}
-                                placeholder="0000 0000 0000 0000" 
+                                placeholder="0000 0000 0000 0000"
+                                className={validationErrors.cardNumber ? "border-red-500" : ""}
                               />
+                              {validationErrors.cardNumber && (
+                                <p className="text-sm text-red-500">{validationErrors.cardNumber}</p>
+                              )}
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                               <div className="space-y-2">
-                                <Label htmlFor="cardExpiry">Expiry Date</Label>
+                                <Label htmlFor="cardExpiry">Expiry Date <span className="text-red-500">*</span></Label>
                                 <Input 
                                   id="cardExpiry" 
                                   name="cardExpiry" 
                                   value={formData.cardExpiry} 
                                   onChange={handleInputChange}
-                                  placeholder="MM/YY" 
+                                  placeholder="MM/YY"
+                                  className={validationErrors.cardExpiry ? "border-red-500" : ""}
                                 />
+                                {validationErrors.cardExpiry && (
+                                  <p className="text-sm text-red-500">{validationErrors.cardExpiry}</p>
+                                )}
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="cardCvc">CVC</Label>
+                                <Label htmlFor="cardCvc">CVC <span className="text-red-500">*</span></Label>
                                 <Input 
                                   id="cardCvc" 
                                   name="cardCvc" 
                                   value={formData.cardCvc} 
                                   onChange={handleInputChange}
-                                  placeholder="123" 
+                                  placeholder="123"
+                                  className={validationErrors.cardCvc ? "border-red-500" : ""}
                                 />
+                                {validationErrors.cardCvc && (
+                                  <p className="text-sm text-red-500">{validationErrors.cardCvc}</p>
+                                )}
                               </div>
                             </div>
                           </TabsContent>
-                          <TabsContent value="pay-at-property" className="mt-4">
-                            <p className="text-muted-foreground">
-                              You will be required to provide a valid credit card upon arrival for security purposes, 
-                              but payment will be collected during your stay at the property.
-                            </p>
+                          <TabsContent value="pay-at-property" className="mt-4 space-y-4">
+                            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4">
+                              <p className="text-sm text-blue-900 dark:text-blue-100">
+                                Payment will be collected during your stay at the property. For security purposes, please upload a copy of your passport or ID card.
+                              </p>
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="identityDocument">Upload Passport or ID Card <span className="text-red-500">*</span></Label>
+                              <Input 
+                                id="identityDocument" 
+                                name="identityDocument" 
+                                type="file"
+                                accept="image/jpeg,image/png,application/pdf"
+                                onChange={handleFileUpload}
+                                className={validationErrors.identityDocument ? "border-red-500" : ""}
+                              />
+                              <p className="text-xs text-muted-foreground">
+                                Accepted formats: JPEG, PNG, PDF (Max size: 5MB)
+                              </p>
+                              {validationErrors.identityDocument && (
+                                <p className="text-sm text-red-500">{validationErrors.identityDocument}</p>
+                              )}
+                              {formData.identityDocument && (
+                                <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
+                                  <Check className="h-4 w-4" />
+                                  <span>{formData.identityDocument.name} uploaded successfully</span>
+                                </div>
+                              )}
+                            </div>
                           </TabsContent>
                         </Tabs>
                       </div>
@@ -650,7 +1036,7 @@ export default function BookingPage() {
                   </Button>
                   <Button 
                     className="btn-primary"
-                    onClick={() => setCurrentStep(3)}
+                    onClick={handleProceedToConfirmation}
                   >
                     Review & Confirm <ChevronRight className="ml-2 h-4 w-4" />
                   </Button>
@@ -757,7 +1143,14 @@ export default function BookingPage() {
                                     Credit Card (ending in {formData.cardNumber.slice(-4) || "****"})
                                   </span>
                                 ) : (
-                                  "Pay at Property"
+                                  <span>
+                                    Pay at Property
+                                    {formData.identityDocument && (
+                                      <span className="block text-xs text-muted-foreground mt-1">
+                                        Document uploaded: {formData.identityDocument.name}
+                                      </span>
+                                    )}
+                                  </span>
                                 )}
                               </p>
                             </div>

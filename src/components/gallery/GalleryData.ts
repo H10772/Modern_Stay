@@ -1,4 +1,3 @@
-
 import { GalleryImage } from "./types";
 
 // Sample gallery images
@@ -71,7 +70,7 @@ export const galleryImages: GalleryImage[] = [
   },
   {
     id: 12,
-    src: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&h=600&fit=crop",
+    src: "https://images.unsplash.com/photo-1584132905271-512c958d674a?w=800&h=600&fit=crop",
     alt: "Spa",
     category: "amenities"
   },

@@ -4,10 +4,10 @@ import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/locales/translations";
 
 export default function HeroSection() {
-  const { t } = useLanguage();
+  const t = translations;
   const [scrollY, setScrollY] = useState(0);
   
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function HeroSection() {
       />
       
       {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/60" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60" />
       
       {/* Content */}
       <div
